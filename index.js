@@ -20,8 +20,14 @@ async function startServer() {
   // Wait for the database connection.
   await require("./startup/db")();
 
-  const port = process.env.PORT || 3000;
-  // Start the server and return the server object.
+  // Jest can run multiple test suites in parallel.
+  // Using the same port may cause an EADDRINUSE error.
+
+  // In the test environment, we use port 0 to let
+  // the operating system assign an available port.
+
+  const port = process.env.NODE_ENV === "test" ? 0 : process.env.PORT || 3000;
+
   return app.listen(port, () => {
     winston.info(`Listening on port ${port}`);
   });

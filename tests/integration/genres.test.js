@@ -77,86 +77,178 @@ describe("/api/genres", () => {
       // Assert: Verify the response.
       expect(res.status).toBe(404);
     });
+
+    it("should return 404 if no genre with the given Id", async () => {
+      const id = new mongoose.Types.ObjectId();
+      const res = await request(server).get(`/api/genres/${id}`);
+
+      // Assert: Verify the response.
+      expect(res.status).toBe(404);
+    });
   });
 
+  // describe("POST /", () => {
+  //   // Test if an unauthenticated user tries to create a genre.
+  //   // The API should reject the request with 401 Unauthorized.
+  //   it("should return 401 if user is not logged in", async () => {
+  //     const res = await request(server).post("/api/genres").send({
+  //       name: "drama",
+  //     });
+
+  //     expect(res.status).toBe(401);
+  //   });
+
+  //   // Generate a valid token to pass the authentication middleware.
+  //   // Send a genre name that is shorter than the minimum allowed length.
+  //   // The API should return 400 Bad Request.
+  //   it("should return 400 if genre is less than 5 characters", async () => {
+  //     const token = new User().generateAuthToken();
+
+  //     const res = await request(server)
+  //       .post("/api/genres")
+  //       .set("x-auth-token", token)
+  //       .send({
+  //         name: "123",
+  //       });
+
+  //     expect(res.status).toBe(400);
+  //   });
+
+  //   // Create a genre name with 51 characters.
+  //   // Test if the API rejects names that exceed the maximum allowed length.
+  //   it("should return 400 if genre is more than 50 characters", async () => {
+  //     const token = new User().generateAuthToken();
+
+  //     const name = new Array(52).join("a");
+
+  //     const res = await request(server)
+  //       .post("/api/genres")
+  //       .set("x-auth-token", token)
+  //       .send({
+  //         name,
+  //       });
+
+  //     expect(res.status).toBe(400);
+  //   });
+
+  //   // Send a valid genre with a valid authentication token.
+  //   // Query the database to make sure the genre was actually saved.
+  //   // We are testing the database, not just the HTTP response.
+  //   it("should save genre if it is valid", async () => {
+  //     const token = new User().generateAuthToken();
+
+  //     await request(server)
+  //       .post("/api/genres")
+  //       .set("x-auth-token", token)
+  //       .send({
+  //         name: "genre1",
+  //       });
+
+  //     const genre = await Genre.findOne({ name: "genre1" });
+
+  //     expect(genre).not.toBeNull();
+  //   });
+
+  //   // Send a valid genre and check the response body.
+  //   // Make sure the API returns the newly created genre with its ID and name.
+  //   it("should return genre if it is valid", async () => {
+  //     const token = new User().generateAuthToken();
+
+  //     const res = await request(server)
+  //       .post("/api/genres")
+  //       .set("x-auth-token", token)
+  //       .send({
+  //         name: "genre1",
+  //       });
+
+  //     expect(res.status).toBe(200);
+  //     expect(res.body).toHaveProperty("_id");
+  //     expect(res.body).toHaveProperty("name", "genre1");
+  //   });
+  // });
+
+  // this test here the same test above but i try make test more matienabel
+  // if you look the code above you will see ducbliction of code now i will try to refactor code and write clean test
+
+  // The tests below are the same as the previous tests,
+  // but I refactored them to make the code more maintainable.
+
+  // If you look at the previous implementation,
+  // you will notice a lot of duplicated code.
+
+  // To avoid duplication, we use a helper function
+  // and beforeEach to initialize the default test data.
+
+  // This allows each test to focus only on the scenario
+  // we want to test.
 
   describe("POST /", () => {
-    // Test if an unauthenticated user tries to create a genre.
-    // The API should reject the request with 401 Unauthorized.
+    let token;
+    let name;
+
+    // Create a reusable function to send the POST request.
+    // Instead of repeating the same request in every test,
+    // we can simply call exec().
+    const exec = async () => {
+      return await request(server)
+        .post("/api/genres")
+        .set("x-auth-token", token)
+        .send({ name });
+    };
+
+    // Initialize valid test data before each test.
+    // This ensures that every test starts with valid default values.
+    // We can override these values depending on the test scenario.
+    beforeEach(() => {
+      token = new User().generateAuthToken();
+      name = "genre1";
+    });
+
+    // Override the default token to simulate an unauthenticated user.
     it("should return 401 if user is not logged in", async () => {
-      const res = await request(server).post("/api/genres").send({
-        name: "drama",
-      });
+      token = "";
+
+      const res = await exec();
 
       expect(res.status).toBe(401);
     });
 
-    // Generate a valid token to pass the authentication middleware.
-    // Send a genre name that is shorter than the minimum allowed length.
-    // The API should return 400 Bad Request.
+    // Override the default name with an invalid short name.
     it("should return 400 if genre is less than 5 characters", async () => {
-      const token = new User().generateAuthToken();
+      name = "1234";
 
-      const res = await request(server)
-        .post("/api/genres")
-        .set("x-auth-token", token)
-        .send({
-          name: "123",
-        });
+      const res = await exec();
 
       expect(res.status).toBe(400);
     });
 
-    // Create a genre name with 51 characters.
-    // Test if the API rejects names that exceed the maximum allowed length.
+    // Override the default name with a name containing 51 characters.
     it("should return 400 if genre is more than 50 characters", async () => {
-      const token = new User().generateAuthToken();
+      name = "a".repeat(51);
 
-      const name = new Array(52).join("a");
-
-      const res = await request(server)
-        .post("/api/genres")
-        .set("x-auth-token", token)
-        .send({
-          name,
-        });
+      const res = await exec();
 
       expect(res.status).toBe(400);
     });
 
-    // Send a valid genre with a valid authentication token.
-    // Query the database to make sure the genre was actually saved.
-    // We are testing the database, not just the HTTP response.
+    // Use the default valid values.
+    // Verify that the genre was actually saved in the database.
     it("should save genre if it is valid", async () => {
-      const token = new User().generateAuthToken();
+      await exec();
 
-      await request(server)
-        .post("/api/genres")
-        .set("x-auth-token", token)
-        .send({
-          name: "genre1",
-        });
-
-      const genre = await Genre.findOne({ name: "genre1" });
+      const genre = await Genre.findOne({ name });
 
       expect(genre).not.toBeNull();
     });
 
-    // Send a valid genre and check the response body.
-    // Make sure the API returns the newly created genre with its ID and name.
+    // Use the default valid values.
+    // Verify that the API returns the newly created genre.
     it("should return genre if it is valid", async () => {
-      const token = new User().generateAuthToken();
-
-      const res = await request(server)
-        .post("/api/genres")
-        .set("x-auth-token", token)
-        .send({
-          name: "genre1",
-        });
+      const res = await exec();
 
       expect(res.status).toBe(200);
       expect(res.body).toHaveProperty("_id");
-      expect(res.body).toHaveProperty("name", "genre1");
+      expect(res.body).toHaveProperty("name", name);
     });
   });
 });

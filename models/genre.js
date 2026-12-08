@@ -14,7 +14,7 @@ const Genre = mongoose.model("genre", genreSchema);
 
 function validateGenre(genre) {
   const Schema = z.object({
-    name: z.string().min(4).max(50),
+    name: z.string().min(5).max(50),
   });
 
   return Schema.safeParse(genre);
