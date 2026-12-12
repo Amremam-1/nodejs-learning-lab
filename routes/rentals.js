@@ -2,7 +2,6 @@ const express = require("express");
 const router = express.Router();
 const { Rental, validateRental } = require("../models/rental");
 const { Movie } = require("../models/movie");
-const Fawn = require("fawn");
 const { Customer } = require("../models/customer");
 const mongoose = require("mongoose");
 const auth = require("../middleWare/auth");

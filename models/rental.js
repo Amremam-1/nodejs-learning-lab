@@ -56,7 +56,7 @@ const Rental = mongoose.model(
     dateReturned: {
       type: Date,
     },
-    rentalFree: {
+    rentalFee: {
       type: Number,
       min: 0,
     },

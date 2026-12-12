@@ -5,6 +5,7 @@ const movieRouter = require("../routes/movies");
 const rentalRouter = require("../routes/rentals");
 const registerRouter = require("../routes/users");
 const authRouter = require("../routes/auth");
+const returnRouter = require("../routes/returns");
 
 const error = require("../middleWare/error");
 
@@ -18,6 +19,7 @@ module.exports = function (app) {
   app.use("/api/rentals", rentalRouter);
   app.use("/api/users", registerRouter);
   app.use("/api/auth", authRouter);
+  app.use("/api/returns", returnRouter);
 
   // we add here error middle ware function to handle error in all routes (Any Error in Request Processing Pipline )
   // we should create middle ware first and import here
