@@ -11,6 +11,9 @@ require("./startup/config")();
 // Initialize logging
 require("./startup/logging")();
 
+// Initialize production middleware
+require("./startup/prod")(app);
+
 // Configure routes
 require("./startup/routes")(app);
 
@@ -34,7 +37,7 @@ async function startServer() {
 }
 
 // Start the server only when running index.js directly.
-if (require.main === "module") {
+if (require.main === module) {
   startServer().catch((error) => {
     winston.error("Failed to connect to MongoDB", error);
     process.exit(1);
