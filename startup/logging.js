@@ -36,4 +36,12 @@ module.exports = function () {
       filename: "logfile.log",
     }),
   );
+
+  // Display application logs in the terminal
+  // and cloud hosting dashboards such as Render.
+  winston.add(
+    new winston.transports.Console({
+      format: winston.format.simple(),
+    }),
+  );
 };
